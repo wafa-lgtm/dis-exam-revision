@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DIS Switchboard</title>
+<meta name="claude:search" content="An interactive study desktop for a third-year Distributed Information Systems course: sockets, HTTP, RPC, CORBA and RMI. Lessons that ask before they explain, tutorial solutions, quizzes and chapter bosses, timed exam papers, and a code lab where Java and C programs run on a simulated network with automatic tests. Looks like a telephone switchboard with floating windows. Also called exam OS, revision site, course app.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="os">
+  <main id="desk"><div id="home"><div class="in"><h1>Plug every line into the server</h1><p>Loading the course, the questions and the code lab.</p></div></div></main>
+  <nav id="bar" aria-label="Applications"></nav>
+</div>
+<div id="toast" role="status"></div>
+<div id="boot" aria-hidden="true"><b>DIS Switchboard</b><div style="animation-delay:.15s">socket() ........ 3</div><div style="animation-delay:.4s">bind(:5015) ..... 0</div><div style="animation-delay:.65s">listen() ........ 0</div><div style="animation-delay:.9s">accept() ........ it is you</div></div>
+<script src="js/lang.js"></script>
+<script src="js/runtime.js"></script>
+<script src="js/idl2java.js"></script>
+<script src="js/sol.js"></script>
+<script src="js/labs.js"></script>
+<script src="js/course.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/tds.js"></script>
+<script src="js/exams.js"></script>
+<script src="js/figs.js"></script>
+<script src="js/pdfs.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
