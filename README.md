@@ -1,26 +1,78 @@
 # DIS exam revision
 
-A free, interactive revision site for the **Distributed Information Systems** module (third-year computer science).
+An interactive revision site for the **Distributed Information Systems** module, with a code lab that runs Java and C network programs inside the browser.
 
-**Open it here:** https://wafa-lgtm.github.io/dis-exam-revision/
+**[Open the site](https://wafa-lgtm.github.io/dis-exam-revision/)**
 
-## What it covers
+![Home screen: one cable to plug in for each chapter](docs/screenshots/desktop.png)
 
-Information systems and architectures, HTTP, sockets (TCP and UDP), RPC, CORBA and RMI.
+| Code lab | Course |
+|---|---|
+| ![A server and a client side by side in the code lab](docs/screenshots/code-lab.png) | ![Six chapters of short lessons](docs/screenshots/course.png) |
 
-## What is inside
+## The problem
 
-- **Course:** 38 short lessons that ask a question before they explain, with step-by-step diagrams
+Sockets, RPC, CORBA and RMI are hard to revise from slides. Practising them means installing old tools and running a server and a client together. This site puts the lessons, the questions and a working practice environment in one page.
+
+## Who it is for
+
+Third-year computer science students taking the module.
+
+## Features
+
+- **Course:** 38 short lessons that ask a question before they explain
 - **Arena:** 236 questions with an explanation for every answer, and a boss for each chapter
 - **Tutorials:** Tutorials 1 to 3 with solutions
-- **Code lab:** 14 missions. Write Java or C, run the client and the server side by side on a simulated network, and test your code
+- **Code lab:** 14 missions in Java or C, with automatic tests and hints
 - **Exam hall:** four timed training papers marked out of 20, plus random ones
-- **PDFs:** the course recap, solutions, exams and a one-page sheet to print
+- **PDFs** to print, including a one-page sheet
 
-Nothing to install. Your progress stays in your own browser.
+## Technologies
 
-## Good to know
+HTML, CSS and JavaScript with no framework and no build step. Progress is stored in the browser.
 
-- The code lab is a simulator written for these labs. It covers the Java and C they use, but not `fork()`, and it imitates `rpcgen` and the CORBA tools. Try your final code on a real machine too.
-- The site was made with the help of Claude (AI) from the course material. The exams are training papers, not real ones, and there may be mistakes. Each tutorial solution says whether it is the official one, was done in class, or was written for this site.
-- If something differs from what your teacher says, follow your teacher.
+## How it works
+
+```mermaid
+flowchart LR
+  A[Java or C code] --> B[lang.js: tokenizer and parser]
+  I[IDL file] --> J[idl2java.js] --> B
+  B --> C[runtime.js: interpreter and scheduler]
+  C <--> D[Simulated TCP, UDP, RPC, CORBA and RMI]
+  C --> E[labs.js: mission tests]
+```
+
+| File | Role |
+|---|---|
+| `js/lang.js` | Reads the parts of Java and C used in the labs |
+| `js/runtime.js` | Runs the programs on a simulated network |
+| `js/idl2java.js` | Imitates the IDL compiler |
+| `js/labs.js`, `js/sol.js` | Missions, their tests and solutions |
+| `js/course.js`, `js/bank.js`, `js/tds.js`, `js/exams.js` | Lessons, questions, tutorials and exams |
+| `js/app.js` | The interface |
+
+**Running a server and a client together.** Each simulated thread is a JavaScript generator. When a program waits, for example in `accept()`, its generator pauses and the scheduler moves on to another. Several programs can therefore run side by side in one page, and a limit on steps stops infinite loops.
+
+## Run it locally
+
+Download the repository and open `index.html`. There is nothing to install.
+
+## Testing
+
+Every mission has its own tests. This command runs them all against the reference solutions:
+
+```bash
+node -e "const L=require('./js/labs.js');let ok=0,n=0;for(const m of L.list)for(const r of L.check(m,m.sol).res){n++;ok+=r.ok}console.log(ok+'/'+n)"
+```
+
+Current result: `56/56`, across 14 missions.
+
+## Known limitations
+
+- The code lab is a simulator. It covers the Java and C the labs use, but not `fork()`, and it imitates `rpcgen` and the CORBA tools. Try your final code on a real machine too.
+- The exams are training papers, not real ones, and there may be mistakes. If something differs from what your teacher says, follow your teacher.
+- Progress stays in one browser.
+
+## Sources and development
+
+Made with the help of Claude (AI) from the course material. Each tutorial solution says whether it is the teacher's official one, was done in class, or was written for this site.
