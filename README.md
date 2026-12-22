@@ -75,4 +75,4 @@ Current result: `56/56`, across 14 missions.
 
 ## Sources and development
 
-Made with the help of Claude (AI) from the course material. Each tutorial solution says whether it is the teacher's official one, was done in class, or was written for this site.
+Wafaa Berbache found the problem, worked out the solution and tested the result. The site was made with the help of Claude (AI) from the course material. Each tutorial solution says whether it is the teacher's official one, was done in class, or was written for this site.
