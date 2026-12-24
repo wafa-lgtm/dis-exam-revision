@@ -10,7 +10,7 @@ const PDFS = [
   "f": "DIS course recap.pdf",
   "t": "Course recap",
   "s": "Six chapters with figures and memory tricks",
-  "n": 54
+  "n": 58
  },
  {
   "f": "DIS tutorial solutions.pdf",
