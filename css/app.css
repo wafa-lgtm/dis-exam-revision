@@ -140,3 +140,13 @@ textarea,.ti{width:100%;background:var(--win);border:1px solid var(--dim);border
 .write{border:1px solid var(--line);border-radius:4px;padding:0 16px;margin:14px 0;background:repeating-linear-gradient(transparent 0 27px,color-mix(in srgb,var(--c,var(--sky)) 38%,transparent) 27px 28px)}.write p,.write>b{display:block;line-height:28px;margin:0}
 .trap{padding:2px 0 10px}.trap>b{color:var(--bad)}
 .lp{display:flex;gap:14px;align-items:center;margin:4px 0 14px}.lp .bar{flex:1}.new{font-style:normal;font-size:.78em;font-weight:700;background:var(--c,var(--sun));color:#10201f;border-radius:4px;padding:1px 6px;margin-inline-start:4px;white-space:nowrap}
+
+.wd{font-weight:700;cursor:pointer;text-decoration:underline dotted 2px;text-decoration-color:var(--dim);text-underline-offset:4px;border-radius:3px}.wd:hover,.wd.on{background:color-mix(in srgb,var(--c,var(--sun)) 34%,transparent)}
+.tip{color:var(--dim);margin:14px 0}
+#wd{position:fixed;z-index:9999;width:min(380px,calc(100vw - 24px));max-height:min(60vh,460px);overflow:auto;background:var(--win);color:var(--ink);border:2px solid var(--pri);border-radius:12px;padding:14px 18px;box-shadow:0 14px 40px #0006;outline:0}
+#wd h4,.wl h4{font-family:var(--head);font-size:20px;margin:0 32px 2px 0}#wd p,.wl p{margin:4px 0 8px;line-height:1.5}.wex b{margin-inline-end:4px}
+.wx{position:absolute;top:4px;inset-inline-end:4px;width:44px;height:44px;background:none;border:0;color:inherit;cursor:pointer}.wx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4}
+.wsee button,.wall button{background:none;border:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 8px 6px 0;min-height:32px}.wall{border-top:1px solid var(--line);margin-bottom:0!important;padding-top:4px}
+.wl section{border-top:1px solid var(--line);padding:14px 0 6px;max-width:70ch}
+@media(max-width:699px){#wd{left:12px;right:12px;bottom:72px;width:auto;top:auto}}
+.tl{display:none}@media(max-width:600px){.stack td:has(>.tl)::before{content:none}.tl{display:block;float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.tl .wd{color:var(--ink)}}

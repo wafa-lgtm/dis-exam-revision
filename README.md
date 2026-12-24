@@ -22,6 +22,7 @@ Third-year computer science students taking the module.
 
 - **Course:** 51 short lessons that ask a question before they explain. Each one has a plain-words summary, a sentence to write in the exam and the common mistake
 - **Memory round:** a missed question returns until it is right, then once more at the end of the chapter. Finishing it brings the chapter to 100%
+- **Dictionary:** 142 technical words explained simply. Tap a bold word with dots under it in a lesson to see its meaning, with the French name
 - **Arena:** 287 questions with an explanation for every answer, and a boss for each chapter
 - **Tutorials:** Tutorials 1 to 3 with solutions
 - **Code lab:** 14 missions in Java or C, with automatic tests and hints
@@ -49,7 +50,7 @@ flowchart LR
 | `js/runtime.js` | Runs the programs on a simulated network |
 | `js/idl2java.js` | Imitates the IDL compiler |
 | `js/labs.js`, `js/sol.js` | Missions, their tests and solutions |
-| `js/course.js`, `js/more.js`, `js/bank.js`, `js/tds.js`, `js/exams.js` | Lessons, questions, tutorials and exams |
+| `js/course.js`, `js/more.js`, `js/words.js`, `js/bank.js`, `js/tds.js`, `js/exams.js` | Lessons, questions, tutorials and exams |
 | `js/app.js` | The interface |
 
 **Running a server and a client together.** Each simulated thread is a JavaScript generator. When a program waits, for example in `accept()`, its generator pauses and the scheduler moves on to another. Several programs can therefore run side by side in one page, and a limit on steps stops infinite loops.
