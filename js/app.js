@@ -10,7 +10,7 @@
   const ico = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
   /* ================= progress ================= */
-  const BLANK = { v: 1, t: 0, xp: 0, q: {}, secs: {}, td: {}, labs: {}, code: {}, exams: [], conf: { s: [0, 0], g: [0, 0] }, days: {}, boss: {}, mem: {}, exam: null, snd: false };
+  const BLANK = { v: 1, t: 0, xp: 0, q: {}, secs: {}, td: {}, labs: {}, code: {}, exams: [], conf: { s: [0, 0], g: [0, 0] }, days: {}, boss: {}, mem: {}, exam: null, snd: false, ar: false };
   let S = structuredClone(BLANK), cloud = null, saveT = 0;
   const KEY = 'dis-switchboard-1';
   const merge = (a, b) => { // keep the most recent version of each item
@@ -90,13 +90,57 @@
     $('.next').onclick = () => fix ? open('arena', ['due']) : nx ? nx.go() : open('arena', ['mix']); $$('#home [data-ch]').forEach(b => b.onclick = () => open('course', [+b.dataset.ch])); $$('#home [data-app]').forEach(b => b.onclick = () => open(b.dataset.app)); bar();
   }
 
+  /* ================= Arabic help: always under the English, never instead of it ================= */
+  const nzt = t => t.replace(/\s+/g, ' ').trim(), hsh = t => { let h = 5381; for (const c of t) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+  /* Arabic text with its English words isolated, so that each one reads left to right */
+  // Arabic text with English inside: every English piece is isolated left to right, brackets that enclose Arabic stay outside it
+  const bidi = t => {
+    const f = document.createDocumentFragment(), A = '\\u0600-\\u06FF'; let i = 0, m = t, p;
+    const hide = r => m = m.replace(r, x => 'x'.repeat(x.length));
+    do { p = m; hide(new RegExp(`\\([^()${A}]*\\)|\\{[^{}${A}]*\\}|\\[(?=[^\\]]*[A-Za-z0-9])[^\\[\\]${A}]*\\]|“[^“”${A}]*”`, 'g')); } while (p !== m);
+    for (const r of m.matchAll(new RegExp(`[^\\s${A}«»←…()\\[\\]{}“”]+(?:(?<![.?!]) [^\\s${A}«»←…()\\[\\]{}“”]+)*`, 'g'))) {
+      let x = t.substr(r.index, r[0].length), a = r.index; if (!/[A-Za-z0-9]/.test(x)) continue;
+      for (;;) { const y = x; if (/^[=+:.,;/]? /.test(x)) { const k = x.indexOf(' ') + 1; x = x.slice(k); a += k; } if (/^[:,;]/.test(x)) { x = x.slice(1); a++; } if (/ [=+:/-]$/.test(x)) x = x.slice(0, -2); else if (/[.,:;!?-]$/.test(x) && !x.endsWith(');')) x = x.slice(0, -1); if (y === x) break; }
+      if (!/[A-Za-z0-9]/.test(x)) continue; f.append(t.slice(i, a)); const b = document.createElement('bdi'); b.dir = 'ltr'; b.textContent = x; f.append(b); i = a + x.length;
+    }
+    f.append(t.slice(i)); return f;
+  };
+  const arText = t => { const e = document.createElement('span'); e.className = 'arx'; e.lang = 'ar'; e.dir = 'rtl'; e.append(bidi(t)); return e; };
+  let AG = [];
+  /* one group = one part of the page that a button translates */
+  const arGroup = (els, at) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'arb'; b.textContent = 'ع'; b.title = 'Arabic'; b.setAttribute('aria-label', 'Show this part in Arabic'); let made = null;
+    const g = { b, set(on) { if (on && !made) made = els.map(([e, t, first]) => { const x = arText(t); if (first) e.prepend(x); else if (e.lastElementChild === b) b.before(x); else e.append(x); return x; }); made?.forEach(x => x.hidden = !on); b.setAttribute('aria-pressed', !!on); } };
+    b.onclick = e => { e.stopPropagation(); g.set(b.getAttribute('aria-pressed') !== 'true'); }; at.append(b); AG = AG.filter(x => x.b.isConnected || x.fresh); g.fresh = true; setTimeout(() => g.fresh = false, 0); AG.push(g); g.set(S.ar); return g;
+  };
+  const arBar = () => `<div class="arbar"><button type="button" class="btn ara" lang="ar" dir="rtl" aria-pressed="${S.ar}">${S.ar ? 'إخفاء العربية' : 'ترجمة الصفحة إلى العربية'}</button><span class="dim small">The English stays, and technical words are kept in English. For one part only, press <b class="arb" aria-hidden="true">ع</b> beside it.</span></div>`;
+  document.addEventListener('click', e => { const b = e.target.closest?.('.ara'); if (!b) return; S.ar = !S.ar; save(); AG = AG.filter(g => g.b.isConnected); AG.forEach(g => g.set(S.ar)); $$('.ara').forEach(x => { x.setAttribute('aria-pressed', S.ar); x.textContent = S.ar ? 'إخفاء العربية' : 'ترجمة الصفحة إلى العربية'; }); $$('.wab').forEach(x => wabSet(x, S.ar)); });
+  const wabSet = (b, on) => { b.setAttribute('aria-pressed', on); b.nextElementSibling.hidden = !on; };
+  document.addEventListener('click', e => { const b = e.target.closest?.('.wab'); if (b) wabSet(b, b.getAttribute('aria-pressed') !== 'true'); });
+  /* finds the sentences of a lesson that have a translation. Call it before words(), then run what it returns */
+  const arabic = root => {
+    const J = []; let head = [];
+    for (const k of [...root.children]) {
+      if (k.matches('pre,.tip,.arbar,.figure,.chk,.say')) continue; const T = [];
+      for (const e of [k, ...k.querySelectorAll('h4,p,li,th,td')]) { const box = e.matches('.hook,.real'); if (!box && (!e.matches('h4,p,li,th,td') || e.querySelector('p,li,td'))) continue; let t = e.textContent; if (box) t = t.slice(e.firstElementChild.textContent.length); const a = AR.L[hsh(nzt(t))]; if (a) T.push([e, a]); }
+      if (!T.length) continue; if (k.matches('h4')) { head.push(...T); continue; } J.push([k, [...head, ...T]]); head = [];
+    }
+    return () => J.forEach(([k, T]) => {
+      if (k.matches('table')) { for (const [e, a] of [...T]) if (e.tagName === 'TH') { let c = 0; for (let p = e; (p = p.previousElementSibling);) c += p.colSpan; const l = k.tBodies[0].rows[0]?.cells[c]?.querySelector('.tl'); if (l) T.push([l, a]); } const d = document.createElement('div'); d.className = 'arr'; k.after(d); arGroup(T, d); }
+      else arGroup(T, k.matches('ul,ol') ? k.lastElementChild : k.matches('p,.hook,.real') ? k : [...k.querySelectorAll('p')].pop() || k);
+    });
+  };
+
   /* ================= question engine ================= */
   const strip = s => s.toLowerCase().replace(/[\s();"']/g, '').replace(/[−–]/g, '-').replace(/ll/g, 'l');
   const fillOk = (v, a) => a.split('|').some(x => strip(x) === strip(v) && strip(v) !== '');
   /* draws a question; done({ok, sure}) after the answer. exam=true: no feedback, returns {read()} */
-  function ask(el, q, done, o = {}) {
+  function ask(el, q, done, o = {}) { const r = ask0(el, q, done, o); if (!o.exam) arQ($(q.k === 'fill' ? '.filltext' : 'h3', el), q); return r; }
+  const arQ = (after, q) => { const a = AR.Q[q.id]?.[0]; if (!a || !after) return; const d = document.createElement('div'); d.className = 'arq'; after.after(d); const p = document.createElement('div'); d.append(p); arGroup([[p, a]], d); };
+  const arWhy = (el, q) => { const a = AR.Q[q.id], fb = $('.fb', el); if (!a?.[1] || !fb) return; const d = document.createElement('div'); d.className = 'arq'; fb.append(d); const p = document.createElement('div'); d.append(p); const T = [[p, a[1]]]; $$('.opt[data-w]', el).forEach(b => { const t = a[2]?.[b.dataset.w]; if (t) T.push([$('small', b), t]); }); arGroup(T, d); };
+  function ask0(el, q, done, o = {}) {
     let ans = null, locked = false; const ex = o.exam; const say = (ok, extra = '') => `<div class="fb ${ok ? 'ok' : 'no'}" role="status"><b>${ok ? pickW(['Connected.', 'Right.', 'Signal received.', 'Yes.']) : pickW(['Not this one.', 'Line cut.', 'Almost.'])}</b>${extra}</div>`;
-    const finish = (ok, sure, extra) => { locked = true; snd(ok ? 'ok' : 'no'); const b = $('.sub', el); b.innerHTML = say(ok, extra + (!ok && sure ? '<p class="small">You were sure. Mistakes made with confidence are the ones you remember best once corrected: read the explanation twice.</p>' : '')) + `<div class="btns"><button type="button" class="btn pri go">${o.next || 'Continue'}</button></div>`; if (!ok) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } const g = $('.go', b); g.onclick = () => done({ ok, sure }); g.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); o.onmark?.(ok, sure); words($('.fb', el), q.ch); };
+    const finish = (ok, sure, extra) => { locked = true; snd(ok ? 'ok' : 'no'); const b = $('.sub', el); b.innerHTML = say(ok, extra + (!ok && sure ? '<p class="small">You were sure. Mistakes made with confidence are the ones you remember best once corrected: read the explanation twice.</p>' : '')) + `<div class="btns"><button type="button" class="btn pri go">${o.next || 'Continue'}</button></div>`; if (!ok) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } const g = $('.go', b); g.onclick = () => done({ ok, sure }); g.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); o.onmark?.(ok, sure); words($('.fb', el), q.ch); arWhy(el, q); };
     const two = () => ex ? '' : `<div class="btns"><button type="button" class="btn pri sure" disabled>I’m sure</button><button type="button" class="btn guess" disabled>Not sure</button>${q.k === 'mcq' && !o.nohint ? '<button type="button" class="btn ghost hint">Remove one wrong answer</button>' : ''}</div>`;
     const arm = v => $$('.sure,.guess', el).forEach(b => b.disabled = !v); const bind = f => { const a = $('.sure', el), b = $('.guess', el); if (a) a.onclick = () => f(true); if (b) b.onclick = () => f(false); };
     const head = `<h3>${fmt(q.k === 'fill' ? (o.filltitle || 'Complete') : q.q)}</h3>`;
@@ -105,7 +149,7 @@
       el.innerHTML = `<div class="q">${head}<div class="opts">${opts.map((x, i) => `<button type="button" class="opt" data-i="${i}" aria-pressed="false">${fmt(x.t)}</button>`).join('')}</div><div class="sub">${two()}</div></div>`;
       $('.opts', el).onclick = e => { const b = e.target.closest('.opt'); if (!b || locked || b.classList.contains('cut')) return; ans = +b.dataset.i; $$('.opt', el).forEach(x => x.setAttribute('aria-pressed', x === b)); arm(1); o.onans?.(); };
       const h = $('.hint', el); if (h) h.onclick = () => { const c = $$('.opt', el).filter((b, i) => !opts[i].ok && !b.classList.contains('cut')); if (c.length < 2) return; const b = shuffle(c)[0]; b.classList.add('cut'); if (ans === +b.dataset.i) { ans = null; arm(0); } h.disabled = true; o.hint?.(); };
-      bind(s => { $$('.opt', el).forEach((b, i) => { b.disabled = true; b.setAttribute('aria-pressed', false); if (opts[i].ok) b.classList.add('ok'); else if (i === ans) b.classList.add('no'); if (q.k === 'mcq' && !opts[i].ok) b.innerHTML += `<small>${fmt(opts[i].y)}</small>`; }); finish(opts[ans].ok, s, `<p>${fmt(q.why)}</p>`); });
+      bind(s => { $$('.opt', el).forEach((b, i) => { b.disabled = true; b.setAttribute('aria-pressed', false); if (opts[i].ok) b.classList.add('ok'); else if (i === ans) b.classList.add('no'); if (q.k === 'mcq' && !opts[i].ok) { b.innerHTML += `<small>${fmt(opts[i].y)}</small>`; b.dataset.w = q.w.findIndex(w => w[0] === opts[i].t); } }); finish(opts[ans].ok, s, `<p>${fmt(q.why)}</p>`); });
       return { read: () => ans == null ? null : { ok: opts[ans].ok, txt: opts[ans].t } , right: () => q.k === 'tf' ? (q.ok ? 'True' : 'False') : q.a };
     }
     if (q.k === 'fill') {
@@ -136,6 +180,7 @@
   function openQ(el, q, o = {}) {
     const id = 'op' + Math.random().toString(36).slice(2, 8);
     el.innerHTML = `<div class="q">${o.notitle ? '' : `<h3>${fmt(q.q)}</h3>`}<label class="dim small" for="${id}">Write your answer as you would on paper. Nothing is shown before you write.</label><textarea id="${id}" rows="8" spellcheck="false">${esc(o.draft || '')}</textarea><div class="btns" style="margin-top:10px"><button type="button" class="btn pri cmp">Compare with the marking guide</button></div><div class="out"></div></div>`;
+    if (!o.notitle) arQ($('h3', el), q);
     const ta = $('textarea', el), out = $('.out', el); ta.oninput = () => o.ondraft?.(ta.value);
     const guide = (ticks = [], notes = []) => { out.innerHTML = `<h4>Marking guide</h4><p class="dim small">Tick only what is really written in your answer.</p><ul class="rub">${q.rubric.map((r, i) => `<li><label><input type="checkbox" id="${id}r${i}" ${ticks[i] ? 'checked' : ''}><span>${fmt(r)}${notes[i] ? `<br><span class="dim small">${esc(notes[i])}</span>` : ''}</span></label></li>`).join('')}</ul><p><b class="mk"></b></p><h4>Model answer</h4><div class="model">${esc(q.model)}</div><div class="btns" style="margin-top:14px"><button type="button" class="btn pri ok">${o.next || 'Save this mark'}</button></div>`; const up = () => { const n = $$('.rub input', out).filter(x => x.checked).length, v = n / q.rubric.length; $('.mk', out).textContent = `${(Math.round(v * q.marks * 4) / 4)} / ${q.marks}`; return v; }; $('.rub', out).onchange = up; up(); $('.ok', out).onclick = () => { const v = up(); o.done?.(v, ta.value); }; };
     $('.cmp', el).onclick = () => { if (ta.value.trim().length < 15) { toast('Write an attempt first, even a bad one. It helps you remember.'); ta.focus(); return; } guide(); };
@@ -159,18 +204,19 @@
     /* on a phone, each cell repeats its column title: put a real, tappable title there */
     for (const T of root.querySelectorAll('table.stack')) [...T.tBodies].forEach(B => [...B.rows].forEach((r, ri) => { let c = 0; for (const td of r.cells) { const th = T.rows[0].cells[c]; c += td.colSpan; if (!th || !td.childNodes.length || !th.textContent) continue; const l = document.createElement('span'); l.className = 'tl'; if (ri) l.textContent = th.textContent; else l.append(...[...th.childNodes].map(x => x.cloneNode(true))); td.prepend(l); } }));
   };
-  const wbody = (w, said) => `${said ? `<p class="dim small">“${esc(said)}” is French for</p>` : ''}<h4>${esc(w.n)}</h4>${w.fr.length ? `<p class="dim small">In French: ${w.fr.map(esc).join(', ')}</p>` : ''}<p>${esc(w.m)}</p>${w.ex ? `<p class="wex"><b>Example</b> ${esc(w.ex)}</p>` : ''}${w.see.length ? `<p class="wsee"><span class="dim small">See also</span> ${w.see.map(x => `<button type="button" data-w="${esc(x)}">${esc(x)}</button>`).join('')}</p>` : ''}`;
+  const arH = t => { const d = document.createElement('div'); d.append(bidi(t)); return d.innerHTML; };
+  const wbody = (w, said) => `${said ? `<p class="dim small">“${esc(said)}” is French for</p>` : ''}<h4>${esc(w.n)}</h4>${w.fr.length ? `<p class="dim small">In French: ${w.fr.map(esc).join(', ')}</p>` : ''}<p>${esc(w.m)}</p>${AR.W[w.n] ? `<div class="wa"><button type="button" class="wab" lang="ar" aria-pressed="${S.ar}">بالعربية</button><div class="arx" lang="ar" dir="rtl" ${S.ar ? '' : 'hidden'}>${AR.W[w.n][0] ? `<b>${arH(AR.W[w.n][0])}</b>: ` : ''}${arH(AR.W[w.n][1])}</div></div>` : ''}${w.ex ? `<p class="wex"><b>Example</b> ${esc(w.ex)}</p>` : ''}${w.see.length ? `<p class="wsee"><span class="dim small">See also</span> ${w.see.map(x => `<button type="button" data-w="${esc(x)}">${esc(x)}</button>`).join('')}</p>` : ''}`;
   const pop = document.createElement('div'); pop.id = 'wd'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Meaning of the word'); pop.tabIndex = -1; document.body.append(pop); let from = null, y0 = 0;
   const wclose = back => { if (pop.hidden) return; pop.hidden = true; from?.classList.remove('on'); if (back) from?.focus({ preventScroll: true }); from = null; };
   const wshow = (w, fr, at) => { pop.innerHTML = `<button type="button" class="wx" aria-label="Close">${ico('x')}</button>${wbody(w, fr)}<p class="wall"><button type="button" data-all>All the words</button></p>`; pop.hidden = false; if (at) { wfrom(at); const r = at.getClientRects()[0] || at.getBoundingClientRect(), W0 = innerWidth, H0 = innerHeight; if (W0 < 700) { pop.style.cssText = ''; const over = r.bottom + 12 - pop.getBoundingClientRect().top; if (over > 0) at.closest('.bd')?.scrollBy(0, over); } else { const pw = pop.offsetWidth, ph = pop.offsetHeight; pop.style.left = Math.max(12, Math.min(W0 - pw - 12, r.left - 16)) + 'px'; pop.style.top = (r.bottom + ph + 16 < H0 - 60 ? r.bottom + 8 : Math.max(12, r.top - ph - 8)) + 'px'; } } pop.focus({ preventScroll: true }); };
   const wfrom = at => { from?.classList.remove('on'); from = at; y0 = at.getBoundingClientRect().top; at.classList.add('on'); };
-  document.addEventListener('click', e => { const s = e.target.closest?.('.wd'); if (s) { e.preventDefault(); if (s === from) return wclose(true); const h = WN.get(s.dataset.n); if (h) wshow(h, s.dataset.fr ? s.textContent : 0, s); else { wclose(); open('course', ['words']); } return; } if (pop.hidden) return; if (pop.contains(e.target)) { const b = e.target.closest('button'); if (!b) return; if (b.dataset.w) wshow(WN.get(b.dataset.w), 0, null); else if ('all' in b.dataset) { wclose(); open('course', ['words']); } else wclose(true); return; } wclose(); }, true);
+  document.addEventListener('click', e => { const s = e.target.closest?.('.wd'); if (s) { e.preventDefault(); if (s === from) return wclose(true); const h = WN.get(s.dataset.n); if (h) wshow(h, s.dataset.fr ? s.textContent : 0, s); else { wclose(); open('course', ['words']); } return; } if (pop.hidden) return; if (pop.contains(e.target)) { const b = e.target.closest('button'); if (!b || b.matches('.wab')) return; if (b.dataset.w) wshow(WN.get(b.dataset.w), 0, null); else if ('all' in b.dataset) { wclose(); open('course', ['words']); } else wclose(true); return; } wclose(); }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { e.stopPropagation(); wclose(true); } else if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('wd')) { e.preventDefault(); e.target.click(); } }, true);
   document.addEventListener('scroll', e => { if (!pop.hidden && innerWidth >= 700 && !pop.contains(e.target) && from && Math.abs(from.getBoundingClientRect().top - y0) > 60) wclose(); }, true);
   const TIP = '<p class="tip">Is a word new to you? Tap any <span class="wd" role="button" tabindex="0">bold word</span> with dots under it to see its meaning.</p>';
   function dictionary(el) {
-    title('course', 'Words'); el.innerHTML = `<div class="col"><p><button type="button" class="btn ghost bk">All chapters</button></p><h3>The words of the course</h3><label for="wq">Search in English or in French, for example “souche”</label><input id="wq" class="ti" type="search" autocomplete="off"><p class="dim small wn" role="status"></p><div class="wl"></div></div>`; $('.bk', el).onclick = () => open('course', null);
-    const nz = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'"), D = WORDS.map(w => [w, nz([w.n, ...w.en, ...w.fr].join(' ').replace(/=/g, ''))]);
+    title('course', 'Words'); el.innerHTML = `<div class="col"><p><button type="button" class="btn ghost bk">All chapters</button></p><h3>The words of the course</h3><div class="arbar"><button type="button" class="btn ara" lang="ar" dir="rtl" aria-pressed="${S.ar}">${S.ar ? 'إخفاء العربية' : 'ترجمة الصفحة إلى العربية'}</button></div><label for="wq">Search in English, French or Arabic, for example “souche”</label><input id="wq" class="ti" type="search" autocomplete="off"><p class="dim small wn" role="status"></p><div class="wl"></div></div>`; $('.bk', el).onclick = () => open('course', null);
+    const nz = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, "'"), D = WORDS.map(w => [w, nz([w.n, ...w.en, ...w.fr, AR.W[w.n]?.[0] || ''].join(' ').replace(/=/g, ''))]);
     const dr = () => { const q = nz($('#wq', el).value.trim()), L = D.filter(d => d[1].includes(q)).map(d => d[0]); $('.wn', el).textContent = L.length ? `${L.length} word${L.length > 1 ? 's' : ''}` : 'This word is not here. Try a shorter spelling.'; $('.wl', el).innerHTML = L.map(w => `<section>${wbody(w)}</section>`).join(''); }; $('#wq', el).oninput = dr; dr(); $('.wl', el).onclick = e => { const b = e.target.closest('[data-w]'); if (b) { $('#wq', el).value = b.dataset.w; dr(); el.scrollTop = 0; } };
   }
 
@@ -206,7 +252,7 @@
     const c = CH.get(arg[0]); if (arg[1] === 'memory' || (!arg[1] && !lesLeft(c).length)) return memory(el, c); const sid = arg[1] || (c.secs.find(s => !S.secs[secKey(c, s)]?.ok) || c.secs[0]).id; const i = c.secs.findIndex(s => s.id === sid), s = c.secs[i], k = secKey(c, s); title('course', c.name);
     el.innerHTML = `<div class="split ${c.color}">${side(c, s.id)}<article><h3>${s.t}</h3><div class="pre"></div><div class="les"></div></article></div>`; sideGo(el, c);
     const show = guess => {
-      const L = $('.les', el); L.innerHTML = `${TIP}<div class="easy"><b>In plain words</b><p>${s.easy}</p></div>${s.h}${s.fig ? '<div class="figure"></div>' : ''}<div class="hook"><b>Memory trick</b>${s.hook}</div><div class="write"><b>Write this in the exam</b><p>${/^(program|public) /.test(s.exam) ? `<code>${esc(s.exam)}</code>` : fmt(s.exam)}</p></div><div class="trap"><b>Common mistake</b><p>${fmt(s.trap)}</p></div>${s.real ? `<div class="real"><b>Slide and reality</b>${s.real}</div>` : ''}<h4>Check yourself</h4><div class="chk"></div>`; words(L, c.id); if (s.fig) FIG.draw(s.fig, $('.figure', L));
+      const L = $('.les', el); L.innerHTML = `${arBar()}${TIP}<div class="easy"><b>In plain words</b><p>${s.easy}</p></div>${s.h}${s.fig ? '<div class="figure"></div>' : ''}<div class="hook"><b>Memory trick</b>${s.hook}</div><div class="write"><b>Write this in the exam</b><p>${/^(program|public) /.test(s.exam) ? `<code>${esc(s.exam)}</code>` : fmt(s.exam)}</p></div><div class="trap"><b>Common mistake</b><p>${fmt(s.trap)}</p></div>${s.real ? `<div class="real"><b>Slide and reality</b>${s.real}</div>` : ''}<h4>Check yourself</h4><div class="chk"></div>`; const go = arabic(L); words(L, c.id); go(); if (s.fig) FIG.draw(s.fig, $('.figure', L));
       const box = $('.chk', L), ids = LESSON_Q[k]; const nxs = () => c.secs.slice(i + 1).concat(c.secs.slice(0, i)).find(x => !S.secs[secKey(c, x)]?.ok);
       const end = (first, back) => { const n = nxs(), mem = S.mem[c.id]?.ok; box.innerHTML = `<div class="fb ok"><b>Lesson complete. ${first} right the first time${back ? `, ${back} corrected` : ''}.</b><p>${back ? `The ${back > 1 ? back + ' questions' : 'question'} you missed will return in the memory round.` : 'Nothing missed.'} Before you go on, look away and say the main idea aloud in one sentence.</p></div><div class="btns"><button type="button" class="btn pri go">${n ? 'Next: ' + n.t : mem ? 'Face the boss' : 'Start the memory round'}</button></div>`; $('.side', el).outerHTML = side(c, s.id); sideGo(el, c); $('.go', box).onclick = () => n ? open('course', [c.id, n.id]) : mem ? open('arena', ['boss', c.id]) : open('course', [c.id, 'memory']); };
       const start = again => {
@@ -217,7 +263,7 @@
       if (S.secs[k]?.ok) { const n = nxs(); box.innerHTML = `<p>You have finished this lesson.</p><div class="btns"><button type="button" class="btn pri go">${n ? 'Next: ' + n.t : 'Go to the memory round'}</button><button type="button" class="btn ag">Practise its ${ids.length} questions again</button></div>`; $('.ag', box).onclick = () => start(true); $('.go', box).onclick = () => open('course', [c.id, n?.id || 'memory']); } else start(false);
     };
     const P = $('.pre', el), st = S.secs[k];
-    if (st) { P.innerHTML = ''; show(); } else { const [q, os, a] = s.pre, o2 = shuffle(os.map((t, j) => ({ t, ok: j === a }))); P.innerHTML = `<div class="lock"><b>Guess first</b><p>${fmt(q)}</p><div class="opts">${o2.map((x, j) => `<button type="button" class="opt" data-j="${j}">${fmt(x.t)}</button>`).join('')}</div><p class="dim small">No points here, right or wrong.</p></div>`; $('.opts', P).onclick = e => { const b = e.target.closest('.opt'); if (!b) return; const ok = o2[b.dataset.j].ok; $$('.opt', P).forEach((x, j) => { x.disabled = true; if (o2[j].ok) x.classList.add('ok'); else if (x === b) x.classList.add('no'); }); $('.dim', P).textContent = ok ? 'Good instinct. Now see why.' : 'Good: your brain is now looking for the reason. Here it is.'; S.secs[k] = { ok: false, t: now(), r: {} }; save(); show(); }; }
+    if (st) { P.innerHTML = ''; show(); } else { const [q, os, a] = s.pre, o2 = shuffle(os.map((t, j) => ({ t, ok: j === a }))); P.innerHTML = `<div class="lock"><b>Guess first</b><p>${fmt(q)}</p><div class="opts">${o2.map((x, j) => `<button type="button" class="opt" data-j="${j}">${fmt(x.t)}</button>`).join('')}</div><p class="dim small">No points here, right or wrong.</p></div>`; { const p = $('p', P), t = AR.L[hsh(nzt(q))]; if (t) arGroup([[p, t]], p); } $('.opts', P).onclick = e => { const b = e.target.closest('.opt'); if (!b) return; const ok = o2[b.dataset.j].ok; $$('.opt', P).forEach((x, j) => { x.disabled = true; if (o2[j].ok) x.classList.add('ok'); else if (x === b) x.classList.add('no'); }); $('.dim', P).textContent = ok ? 'Good instinct. Now see why.' : 'Good: your brain is now looking for the reason. Here it is.'; S.secs[k] = { ok: false, t: now(), r: {} }; save(); show(); }; }
   };
 
   /* ================= arena ================= */

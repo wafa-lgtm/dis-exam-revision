@@ -150,3 +150,11 @@ textarea,.ti{width:100%;background:var(--win);border:1px solid var(--dim);border
 .wl section{border-top:1px solid var(--line);padding:14px 0 6px;max-width:70ch}
 @media(max-width:699px){#wd{left:12px;right:12px;bottom:72px;width:auto;top:auto}}
 .tl{display:none}@media(max-width:600px){.stack td:has(>.tl)::before{content:none}.tl{display:block;float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.tl .wd{color:var(--ink)}}
+
+/* Arabic help */
+.arx{display:block;font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;font-weight:400;font-size:1.02em;line-height:1.95;text-align:right;margin:4px 0 8px;padding-inline-start:12px;border-inline-start:3px solid var(--c,var(--sun));color:var(--ink)}.arx[hidden],.wa .arx[hidden]{display:none}
+.arx bdi{font-family:var(--body,inherit);font-weight:700}h4>.arx,th>.arx{font-weight:600}td>.arx,th>.arx,.tl>.arx{font-size:.96em;line-height:1.8;border:0;padding:0;margin:2px 0}.write .arx{line-height:28px;margin:0;font-size:1em}.opt small .arx{border:0;padding:0;margin:2px 0;color:inherit}
+.arb{display:inline-grid;place-items:center;position:relative;min-width:30px;height:28px;margin-inline-start:8px;padding:0 8px 3px;vertical-align:middle;font:700 16px/1 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--dim);border-radius:7px;cursor:pointer}.arb::after{content:"";position:absolute;inset:-8px}.arb[aria-pressed=true]{background:var(--ink);color:var(--win);border-color:var(--ink)}
+.arbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0}.arbar .btn{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;font-weight:600;font-size:17px}.arbar span{flex:1 1 220px}.arbar .arb{cursor:default;margin:0 2px;height:22px;min-width:24px;font-size:13px}
+.arr{margin:-6px 0 14px;text-align:end}.arq{display:flex;gap:10px;align-items:flex-start;justify-content:flex-end;margin:0 0 10px}.arq>div{flex:1}.arq .arb{flex:none;margin-top:4px}
+.wab{font:600 15px "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--dim);border-radius:7px;padding:4px 12px 6px;cursor:pointer;min-height:34px}.wab[aria-pressed=true]{background:var(--ink);color:var(--win)}
