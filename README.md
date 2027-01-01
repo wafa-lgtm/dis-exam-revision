@@ -23,7 +23,7 @@ Third-year computer science students taking the module.
 - **Course:** 51 short lessons that ask a question before they explain. Each one has a plain-words summary, a sentence to write in the exam and the common mistake
 - **Memory round:** a missed question returns until it is right, then once more at the end of the chapter. Finishing it brings the chapter to 100%
 - **Dictionary:** 289 technical words explained simply. Tap a bold word with dots under it in a lesson to see its meaning, with the French name
-- **Arabic help, only if you want it:** one button translates the whole lesson, or press **ع** for a single part. The English stays on the page and technical words are kept in English. Off by default, and never shown in the exam hall
+- **Arabic, only if you want it:** switch the whole site, or only one page, with the **العربية** button. In English pages, **ع** shows the Arabic of one part; in Arabic pages, **EN** shows its English. Technical words, code and diagrams stay in English
 - **Arena:** 287 questions with an explanation for every answer, and a boss for each chapter
 - **Tutorials:** Tutorials 1 to 3 with solutions
 - **Code lab:** 14 missions in Java or C, with automatic tests and hints

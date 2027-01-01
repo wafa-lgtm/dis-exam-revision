@@ -158,3 +158,11 @@ textarea,.ti{width:100%;background:var(--win);border:1px solid var(--dim);border
 .arbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0}.arbar .btn{font-family:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;font-weight:600;font-size:17px}.arbar span{flex:1 1 220px}.arbar .arb{cursor:default;margin:0 2px;height:22px;min-width:24px;font-size:13px}
 .arr{margin:-6px 0 14px;text-align:end}.arq{display:flex;gap:10px;align-items:flex-start;justify-content:flex-end;margin:0 0 10px}.arq>div{flex:1}.arq .arb{flex:none;margin-top:4px}
 .wab{font:600 15px "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--dim);border-radius:7px;padding:4px 12px 6px;cursor:pointer;min-height:34px}.wab[aria-pressed=true]{background:var(--ink);color:var(--win)}
+
+/* whole page in Arabic */
+.lgb{font:600 15px/1 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif!important;white-space:nowrap}.tb0 .lgb{width:auto!important;min-width:0;padding:0 12px!important;border:1.5px solid var(--dim)!important;border-radius:8px;height:32px!important;margin-inline-end:6px;color:var(--ink)}#bar .lgb{border:1.5px solid var(--deskdim);border-radius:9px;padding:0 14px;min-height:44px;flex:none}
+.L-ar{font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}.tr{font-family:"IBM Plex Sans Arabic","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;line-height:1.85;letter-spacing:0}.L-ar h1 .tr,.L-ar h2 .tr,.L-ar h3 .tr,.L-ar h4 .tr,.L-ar button .tr{line-height:1.5}
+.L-ar .arbar,.L-ar .wa,.L-ar .arx{display:none!important}.L-ar .arq .arx{display:none}.L-ar pre,.L-ar textarea#src,.L-ar .ed,.L-ar .terms,.L-ar .wire,.L-ar .etabs,.L-ar svg,.L-ar .cable,.L-ar .trk,.L-ar code{direction:ltr;text-align:left}.L-ar .trk{display:block;margin-top:6px}.L-ar code{unicode-bidi:isolate}
+.aro{display:none}.L-ar .aro{display:list-item}.L-ar .tr{font-size:inherit;font-weight:inherit;color:inherit}.L-ar th,.L-ar td{padding:8px 0 8px 10px}.L-ar .tb0{padding:4px 14px 4px 6px}.L-ar .easy{padding-left:0;padding-right:16px}
+@media(max-width:899px){#lg{order:-1}}
+.enx{display:block;direction:ltr;text-align:left;font:400 .95em/1.5 var(--body);color:var(--dim);border-left:3px solid var(--c,var(--sun));padding-left:10px;margin:4px 0 8px}
